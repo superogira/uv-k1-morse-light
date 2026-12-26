@@ -53,8 +53,8 @@ const char *lights_str_at(const char *packed, unsigned idx)
 
 const char *lights_mode_name(unsigned mode)
 {
-    static const char k_names[] = "SCREEN\0LED\0TORCH\0SCR+LED\0SCR+TRCH\0ALL\0";
-    return lights_str_at(k_names, mode < LIGHT_MODE_COUNT ? mode : LIGHT_SCR_LED);
+    static const char k_names[] = "SCREEN\0" "LED\0" "TORCH\0" "SCR+LED\0" "SCR+TRCH\0" "ALL\0";
+    return lights_str_at(k_names, mode);
 }
 
 void lights_begin(lights_session_t *ls, const app_api_t *api, unsigned mode)
@@ -88,7 +88,7 @@ void lights_begin(lights_session_t *ls, const app_api_t *api, unsigned mode)
 
 void lights_set(lights_session_t *ls, bool on)
 {
-    if (!ls || !ls->active)
+    if (!ls->active)
         return;
     uint8_t next = on ? 1u : 0u;
     bool changed = ls->current_on != next;
@@ -103,7 +103,7 @@ void lights_set(lights_session_t *ls, bool on)
 
 void lights_end(lights_session_t *ls)
 {
-    if (!ls || !ls->active)
+    if (!ls->active)
         return;
     if ((ls->mask & 0x2u) && ls->api && ls->api->led)
         ls->api->led(false);

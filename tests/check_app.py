@@ -16,7 +16,7 @@ def inspect(app_path, elf_path, bin_path, cross='arm-none-eabi-'):
         entry, hex(flags), hex(vma), hex(caps), assets, acrc
     )
     assert name.rstrip(b'\0') == b'Morse Light', name
-    assert ver.rstrip(b'\0') == b'0.1.0', ver
+    assert ver.rstrip(b'\0') == b'0.1.1', ver
     body = data[64:]
     assert body == bin_path.read_bytes(), 'app body does not match objcopy binary'
     assert len(body) == size and len(data) <= 4096, (len(data), len(body), size)

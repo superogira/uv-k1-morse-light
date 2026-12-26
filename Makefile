@@ -3,7 +3,7 @@ CROSS ?= arm-none-eabi-
 HOST_CC ?= cc
 BUILD ?= build
 DIST ?= dist/$(VERSION)
-VERSION := 0.1.0
+VERSION := 0.1.1
 CFILES := src/main.c src/morse.c src/lights.c
 
 CFLAGS_ARM := -mcpu=cortex-m0plus -mthumb -Oz -std=c11 -ffreestanding \

@@ -58,7 +58,7 @@ Multi-tap entry matching Fusion v8's `cwmemedit` layout:
 
 ## Installing on UV-K1
 
-1. Copy `MorseLight.app` (from `dist/0.1.0/` or `build/`) into your Fusion v8 overlay apps folder / UV Studio loader.
+1. Copy `MorseLight.app` (from `dist/0.1.1/` or `build/`) into your Fusion v8 overlay apps folder / UV Studio loader.
 2. Load **Morse Light** from the Fusion v8 Apps menu on your Quansheng UV-K1.
 3. Requires **F4HWN Fusion v8.0.0** (Overlay ABI 1, API level >= 3) with flashlight support enabled (`ENABLE_FLASHLIGHT`).
 
@@ -70,7 +70,7 @@ Requires `arm-none-eabi-gcc`, `arm-none-eabi-objcopy`, `arm-none-eabi-nm`, `arm-
 make              # Build build/MorseLight.app
 make test         # Build ARM binary, run native C tests, validate FAP1 package & symbols
 make test-thumb   # Run packaged ARM Thumb binary on Cortex-M0+ (Unicorn)
-make dist         # Package dist/0.1.0/ (MorseLight.app, MorseLight-install.zip, README.md, SHA256SUMS)
+make dist         # Package dist/0.1.1/ (MorseLight.app, MorseLight-install.zip, README.md, SHA256SUMS)
 make clean        # Remove build artifacts
 ```
 

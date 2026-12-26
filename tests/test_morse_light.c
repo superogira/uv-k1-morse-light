@@ -101,6 +101,8 @@ static struct {
     char last_normal[64];
     char last_title[64];
     char last_line4[64];
+    char seen_rep[16][16];
+    unsigned seen_rep_n;
     char last_tx_line4[64];
     char prev_tx_line4[64];
 
@@ -221,18 +223,29 @@ static void mock_print_bold(const char *s, uint8_t x, uint8_t end, uint8_t line)
 {
     (void)end;
     assert(line < 7u && x < 128u);
+    assert((unsigned)x + strlen(s) * 7u <= 128u); /* never overflow 128px LCD row */
+    for (const unsigned char *p = (const unsigned char *)s; *p; ++p)
+        assert(*p >= 0x20u && *p < 0x7Fu); /* printable ASCII only */
     if (line == 0u && x == 0u) {
         strncpy(sim.last_title, s, sizeof sim.last_title - 1u);
         sim.last_title[sizeof sim.last_title - 1u] = '\0';
     } else if (line == 4u && x == 0u) {
         strncpy(sim.last_line4, s, sizeof sim.last_line4 - 1u);
         sim.last_line4[sizeof sim.last_line4 - 1u] = '\0';
+    } else if (line == 4u && x == 64u && sim.record_events) {
+        if (sim.seen_rep_n < 16u &&
+            (sim.seen_rep_n == 0u || strcmp(sim.seen_rep[sim.seen_rep_n - 1u], s) != 0)) {
+            strncpy(sim.seen_rep[sim.seen_rep_n], s, 15u);
+            sim.seen_rep[sim.seen_rep_n][15] = '\0';
+            sim.seen_rep_n++;
+        }
     }
 }
 static void mock_print_normal(const char *s, uint8_t x, uint8_t end, uint8_t line)
 {
     (void)end;
     assert(line < 7u && x < 128u);
+    assert((unsigned)x + strlen(s) * 7u <= 128u); /* never overflow 128px LCD row */
     strncpy(sim.last_normal, s, sizeof sim.last_normal - 1u);
     sim.last_normal[sizeof sim.last_normal - 1u] = '\0';
 }
@@ -712,6 +725,10 @@ static void test_repeat_delays(void)
     sim.record_events = false;
 
     assert(sim.key_pos == sim.key_count);
+    static const char *const k_want_rep[9] = { "ONCE", "2s", "1m", "2m", "3m", "5m", "10m", "ONCE", "2s" };
+    assert(sim.seen_rep_n == 9u);
+    for (unsigned i = 0u; i < 9u; ++i)
+        assert(strcmp(sim.seen_rep[i], k_want_rep[i]) == 0);
     assert(sim.blit_line_calls >= 6u); /* 3 chars of SOS #1 + 2s WAIT + SOS #2 started! */
     assert(!sim.led_on && hw.tim7_cr1 == 1u && hw.dma1_ch7_ccr == 1u);
     uint64_t on_cyc[32], off_cyc[32];

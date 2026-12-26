@@ -244,7 +244,7 @@ def run_thumb(build_dir, offsets):
     assert saw_wrap
     assert saved_len > 0
     assert 'MORSE LIGHT' in titles and 'SENDING MORSE' in titles and 'EDIT MESSAGE' in titles
-    assert 'WAIT 01:00' in all_bold, all_bold[-10:]
+    assert all(s in all_bold for s in ('ONCE', '2s', '1m', 'WAIT 01:00', '13 WPM 1m')), all_bold
     assert normal_texts and normal_texts[-1] == 'T'
 
     # Verify exact LED ON pulses for SOS (9 pulses at 100/300 ms) + Custom "T" (3u dash at 13 WPM = 276 ms)

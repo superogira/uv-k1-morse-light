@@ -69,20 +69,13 @@ static struct {
     char edit[MSG_MAX + 1u];
 } g;
 
-static const char k_presets[] = "SOS\0HELP\0CQ\0TEST\0OK\073\0CUSTOM\0";
-static const char k_repeats[] = "ONCE\02s\01m\02m\03m\05m\010m\0";
+static const char k_presets[] = "SOS\0" "HELP\0" "CQ\0" "TEST\0" "OK\0" "73\0" "CUSTOM\0";
+static const char k_repeats[] = "ONCE\0" "2s\0" "1m\0" "2m\0" "3m\0" "5m\0" "10m\0";
 static const uint16_t k_repeat_sec[REPEAT_COUNT] = { 0u, 2u, 60u, 120u, 180u, 300u, 600u };
-static const char k_keymap[] = " 0\0.,?/-1\0ABC2\0DEF3\0GHI4\0JKL5\0MNO6\0PQRS7\0TUV8\0WXYZ9\0";
+static const char k_keymap[] = " 0\0" ".,?/-1\0" "ABC2\0" "DEF3\0" "GHI4\0" "JKL5\0" "MNO6\0" "PQRS7\0" "TUV8\0" "WXYZ9\0";
 
-static const char *preset_name(unsigned idx)
-{
-    return lights_str_at(k_presets, idx);
-}
-
-static const char *repeat_name(unsigned idx)
-{
-    return lights_str_at(k_repeats, idx);
-}
+#define preset_name(i) lights_str_at(k_presets, (i))
+#define repeat_name(i) lights_str_at(k_repeats, (i))
 
 static __attribute__((noinline)) uint8_t step_wrap(uint8_t v, int dir, uint8_t count)
 {
@@ -160,7 +153,7 @@ static __attribute__((noinline)) void draw_ready(void)
     a->display_clear();
     ui_bold("MORSE LIGHT", 0u);
 
-    static const char k_labels[] = "Msg:\0Light:\0Speed:\0Repeat:\0Start TX\0";
+    static const char k_labels[] = "Msg:\0" "Light:\0" "Speed:\0" "Repeat:\0" "Start TX\0";
 
     for (unsigned i = 0u; i < ROW_COUNT; ++i) {
         val[0] = (g.item != i) ? ' ' : (g.editing ? '*' : '>');
@@ -237,8 +230,7 @@ static __attribute__((noinline)) void draw_edit(void)
         ui_bold("HOLD 0-9 = DIGIT", 1u);
 
     unsigned win = g.edit_cur >= 18u ? (unsigned)g.edit_cur - 17u : 0u;
-    if (g.edit_len > 0u)
-        a->print_normal(g.edit + win, 1u, 127u, 3u);
+    a->print_normal(g.edit + win, 1u, 127u, 3u);
 
     unsigned cur_x = 1u + (unsigned)(g.edit_cur - win) * 7u;
     if (cur_x < 124u)
@@ -300,6 +292,13 @@ static __attribute__((noinline)) bool tx_wait(lights_session_t *ls, uint32_t due
     }
 }
 
+static __attribute__((noinline)) void wait_release(void)
+{
+    const app_api_t *a = g.api;
+    while (a->get_key() != APP_KEY_INVALID)
+        a->delay_ms(LOOP_MS);
+}
+
 static __attribute__((noinline)) void run_transmit(void)
 {
     const app_api_t *a = g.api;
@@ -322,13 +321,15 @@ static __attribute__((noinline)) void run_transmit(void)
 
     a->display_clear();
     ui_bold("SENDING MORSE", 0u);
+    char ch18 = len > 18u ? msg[18] : '\0';
+    msg[18] = '\0';
     ui_bold(msg, 1u);
+    msg[18] = ch18;
     ui_bold(wbuf, 2u);
     ui_bold(lights_mode_name(g.cfg.light), 3u);
     a->blit_full();
 
-    while (a->get_key() != APP_KEY_INVALID)
-        a->delay_ms(LOOP_MS);
+    wait_release();
     g.prev_key = APP_KEY_INVALID;
 
     uint32_t unit = morse_unit_cycles(g.cfg.wpm);
@@ -416,8 +417,7 @@ static __attribute__((noinline)) void run_transmit(void)
 
     if (g.prev_key == APP_KEY_EXIT || g.prev_key == APP_KEY_MENU) {
         a->backlight_on();
-        while (a->get_key() != APP_KEY_INVALID)
-            a->delay_ms(LOOP_MS);
+        wait_release();
         g.prev_key = APP_KEY_INVALID;
     }
     g.screen = SCREEN_READY;
